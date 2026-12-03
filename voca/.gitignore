@@ -1,0 +1,5 @@
+# Book text and audio (Hackers Voca, copyrighted) stay out of this public repo.
+# They live in the private claude.ai artifact; rebuild locally with tools/.
+audio/
+data/
+day*.json
