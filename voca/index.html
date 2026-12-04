@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Day 3 단어장</title>
+<title>TOEFL 보카 단어장</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@
    PICTURE the working word cards themselves; Cards view is one big flip card
    COLOUR white ground, deep teal band #0d6b70, pale teal entry bars, cellophane red #e5484d as the one accent
    TYPE Manrope for English headwords + IBM Plex Sans KR for Korean and body
-   LAYOUT teal band (title, 56-cell progress ribbon, tabs) > sticky tools > list (1 col phone, 2 col wide) > docked player */
+   LAYOUT teal band (day chips, title, per-word progress ribbon, tabs) > sticky tools > list (1 col phone, 2 col wide) > docked player */
 :root{color-scheme:light;--bg:#fff;--ink:#0f1f1f;--mute:#566b6a;--line:#d9e6e5;--card:#fff;--bar:#e5f2f1;--teal:#0d6b70;--tink:#0b6166;--band:#0d6b70;--bink:#fff;--red:#e5484d;--ok:#11785a;--okbg:#e0f4ea;--nobg:#fdeaea;--cell:#bff0e3;--shadow:0 1px 2px rgba(15,31,31,.06),0 8px 24px rgba(15,31,31,.07)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0a1415;--ink:#e6efee;--mute:#9cb1af;--line:#203537;--card:#0f1d1f;--bar:#13302f;--teal:#3fb3b5;--tink:#73d3d3;--band:#0c3b3f;--bink:#f2fbfa;--ok:#5fd3a5;--okbg:#113a2c;--nobg:#3d1b1d;--cell:#5fd3a5;--shadow:none}}
 :root[data-theme=dark]{color-scheme:dark;--bg:#0a1415;--ink:#e6efee;--mute:#9cb1af;--line:#203537;--card:#0f1d1f;--bar:#13302f;--teal:#3fb3b5;--tink:#73d3d3;--band:#0c3b3f;--bink:#f2fbfa;--ok:#5fd3a5;--okbg:#113a2c;--nobg:#3d1b1d;--cell:#5fd3a5;--shadow:none}
@@ -32,6 +32,13 @@ svg{display:block}
 h1{margin:0;font:800 clamp(34px,7vw,48px)/1.05 Manrope,sans-serif;letter-spacing:-.02em}
 h1 span{font:600 clamp(18px,4vw,22px) "IBM Plex Sans KR",sans-serif;letter-spacing:0;margin-left:8px;opacity:.9}
 .meta{font-size:14px;opacity:.85;margin:0 0 4px}
+.days{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 14px;padding:1px 0}
+.days::-webkit-scrollbar{display:none}
+.days button{flex:none;height:36px;padding:0 14px;border-radius:18px;border:1.5px solid rgba(255,255,255,.42);background:transparent;color:var(--bink);font:700 14px Manrope,sans-serif;display:flex;align-items:center}
+.days button small{font:600 12px Manrope,sans-serif;opacity:.72;margin-left:6px}
+.days button[aria-current=true]{background:var(--bink);color:var(--band);border-color:var(--bink)}
+.days button[aria-current=true] small{opacity:.8}
+.days button:focus-visible{outline:3px solid var(--bink);outline-offset:2px}
 .prog{display:flex;align-items:center;gap:12px;margin:16px 0 14px}
 .cells{flex:1;display:grid;grid-template-columns:repeat(56,minmax(0,1fr));gap:2px;height:16px}
 .cells i{background:rgba(255,255,255,.17);border-radius:2px}
@@ -78,6 +85,8 @@ main{padding:16px max(16px,env(safe-area-inset-right,0px)) calc(110px + env(safe
 .ko{font-weight:700;font-size:18px;line-height:1.35}
 .syn{margin-top:4px;font:500 15px/1.45 Manrope,sans-serif;color:var(--mute)}
 .syn .key{color:var(--tink);font-weight:700}
+.mean .ipa{font-size:14px}
+.tm{display:inline-block;font-size:11px;font-weight:600;line-height:16px;border:1px solid currentColor;border-radius:6px;padding:0 5px;margin-left:6px;vertical-align:1px;opacity:.8;white-space:nowrap}
 .ex{display:flex;gap:10px;align-items:flex-start;margin-top:10px}
 .ex p{margin:0;flex:1}
 .ex b{font-weight:700;text-decoration:underline;text-decoration-color:var(--teal);text-underline-offset:3px}
@@ -178,11 +187,12 @@ main{padding:16px max(16px,env(safe-area-inset-right,0px)) calc(110px + env(safe
 <body>
 <header class="band">
   <div class="wrap">
+    <nav class="days" id="days" aria-label="Day 선택"></nav>
     <div class="top">
-      <h1>Day 3<span>단어장</span></h1>
-      <p class="meta">56단어 · 예문 62개 · 원어민 음성</p>
+      <h1 id="ttl">Day<span>단어장</span></h1>
+      <p class="meta" id="meta">불러오는 중…</p>
     </div>
-    <div class="prog"><div class="cells" id="cells" aria-hidden="true"></div><b id="progTxt">0 / 56</b></div>
+    <div class="prog"><div class="cells" id="cells" aria-hidden="true"></div><b id="progTxt"></b></div>
     <nav class="tabs" role="tablist">
       <button role="tab" data-v="list" aria-selected="true">단어장</button>
       <button role="tab" data-v="cards" aria-selected="false">카드</button>
@@ -194,7 +204,7 @@ main{padding:16px max(16px,env(safe-area-inset-right,0px)) calc(110px + env(safe
   <div class="wrap">
     <input class="search" id="q" type="search" placeholder="단어, 뜻, 동의어 검색" autocomplete="off" aria-label="검색">
     <div class="chips" id="chips">
-      <button class="chip" data-f="all" aria-pressed="true">전체<small id="cAll">56</small></button>
+      <button class="chip" data-f="all" aria-pressed="true">전체<small id="cAll"></small></button>
       <button class="chip" data-f="star3" aria-pressed="false">★★★<small id="cS3"></small></button>
       <button class="chip" data-f="todo" aria-pressed="false">안 외운 단어<small id="cTodo"></small></button>
       <button class="chip" data-f="done" aria-pressed="false">외운 단어<small id="cDone"></small></button>
@@ -210,7 +220,7 @@ main{padding:16px max(16px,env(safe-area-inset-right,0px)) calc(110px + env(safe
     <div class="wrap">
       <div class="list" id="list"><p class="empty">단어 불러오는 중…</p></div>
       <p class="empty" id="empty" hidden>조건에 맞는 단어가 없어요.</p>
-      <p class="src">단어·예문·음성 출처: 해커스 보카(2판) Day 3. 개인 학습용으로 정리했어요.</p>
+      <p class="src">단어·예문·음성 출처: 해커스 보카(2판) <span id="srcDay">Day</span>. 개인 학습용으로 정리했어요.<span id="tmNote" hidden><br>'직접 번역' 표시가 붙은 예문 해석은 사진에 해석이 없어서 따로 번역했어요.</span></p>
     </div>
   </section>
   <section data-view="cards" hidden><div class="cardv" id="cardbox"></div></section>
@@ -239,15 +249,19 @@ const I = {
   pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z" fill="currentColor"/></svg>',
   check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 };
-const KEY = 'voca.day03';
-const st = {view: 'list', filter: 'all', q: '', hideKo: false, hideEn: false, tr: true, rate: 1, mode: 'f', shuffle: false, autoSay: true, known: new Set()};
-try {
-  const p = JSON.parse(localStorage.getItem(KEY) || '{}');
-  for (const k of ['filter', 'hideKo', 'hideEn', 'tr', 'rate', 'mode', 'shuffle', 'autoSay']) if (k in p) st[k] = p[k];
-  st.known = new Set(p.known || []);
-} catch (e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify({filter: st.filter, hideKo: st.hideKo, hideEn: st.hideEn, tr: st.tr, rate: st.rate, mode: st.mode, shuffle: st.shuffle, autoSay: st.autoSay, known: [...st.known]})); } catch (e) {} };
-let W = [], B = [], byN = {};
+const DAYS = [3, 4, 5];
+const PK = 'voca.prefs', PREFS = ['filter', 'hideKo', 'hideEn', 'tr', 'rate', 'mode', 'shuffle', 'autoSay', 'day'];
+const st = {view: 'list', day: DAYS[0], filter: 'all', q: '', hideKo: false, hideEn: false, tr: true, rate: 1, mode: 'f', shuffle: false, autoSay: true, known: new Set()};
+let legacy = {};
+try { legacy = JSON.parse(localStorage.getItem('voca.day03') || '{}') || {}; } catch (e) {}
+try { const p = JSON.parse(localStorage.getItem(PK) || 'null') || legacy; for (const k of PREFS) if (k in p) st[k] = p[k]; } catch (e) {}
+if (!DAYS.includes(st.day)) st.day = DAYS[0];
+const kk = d => 'voca.known.d' + d;
+function knownOf(d) { try { const v = localStorage.getItem(kk(d)); if (v) return new Set(JSON.parse(v)); } catch (e) {} return new Set((d === 3 && legacy.known) || []); }
+st.known = knownOf(st.day);
+const save = () => { try { localStorage.setItem(PK, JSON.stringify(Object.fromEntries(PREFS.map(k => [k, st[k]])))); localStorage.setItem(kk(st.day), JSON.stringify([...st.known])); } catch (e) {} };
+let W = [], B = [], byN = {}, shown = 0;
+const keys = s => Array.isArray(s.k) ? s.k : [...Array(s.k || 0).keys()];
 const koOf = w => w.s.map(s => s.ko).join(' / ');
 let toastT;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2600); }
@@ -335,7 +349,7 @@ function paint() {
 }
 function mediaMeta(w) {
   if (!('mediaSession' in navigator)) return;
-  try { navigator.mediaSession.metadata = new MediaMetadata({title: w.w, artist: koOf(w), album: 'Day 3 단어장'}); } catch (e) {}
+  try { navigator.mediaSession.metadata = new MediaMetadata({title: w.w, artist: koOf(w), album: `Day ${st.day} 단어장`}); } catch (e) {}
 }
 function visibleBlocks() {
   const ns = st.view === 'cards' ? cv.deck : W.filter(matches).map(w => w.n);
@@ -366,14 +380,14 @@ try {
 
 /* ---------- list ---------- */
 const stars = n => '★'.repeat(n) + `<span class="dim">${'★'.repeat(3 - n)}</span>`;
-function hl(ex, w) {
-  const base = w.replace(/e$/, '').replace(/ /g, '\\s+');
+function hl(ex, w, o) {
+  const base = (o || w.replace(/e$/, '')).replace(/ /g, '\\s+');
   return esc(ex).replace(new RegExp('\\b(' + base + '[a-z]*)', 'i'), '<b class="cve">$1</b>');
 }
 function senseHTML(w, s, si) {
-  return `<section class="sn"><div class="mean"><span class="pos">${esc(s.p)}</span>${w.s.length > 1 ? `<span class="ord">${si + 1}</span>` : ''}<span class="ko cvk">${esc(s.ko)}</span></div>
-<div class="syn">${s.syn.map((x, j) => `<span${j < s.k ? ' class="key"' : ''}>${esc(x)}</span>`).join(', ')}</div>
-<div class="ex"><button class="ib sm say" data-b="${w.bi[si]}" data-p="x" aria-label="예문 듣기">${I.play}</button><p>${hl(s.ex, w.w)}<span class="tr cvk">${esc(s.exKo)}</span></p></div></section>`;
+  return `<section class="sn"><div class="mean"><span class="pos">${esc(s.p)}</span>${s.ipa ? `<span class="ipa cve">[${esc(s.ipa)}]</span>` : ''}${w.s.length > 1 ? `<span class="ord">${si + 1}</span>` : ''}<span class="ko cvk">${esc(s.ko)}</span></div>
+<div class="syn">${s.syn.map((x, j) => `<span${keys(s).includes(j) ? ' class="key"' : ''}>${esc(x)}</span>`).join(', ')}</div>
+<div class="ex"><button class="ib sm say" data-b="${w.bi[si]}" data-p="x" aria-label="예문 듣기">${I.play}</button><p>${hl(s.ex, w.w, s.hl)}<span class="tr cvk">${esc(s.exKo)}${s.tm ? '<small class="tm">직접 번역</small>' : ''}</span></p></div></section>`;
 }
 function cardHTML(w) {
   const k = st.known.has(w.n);
@@ -404,9 +418,10 @@ function counts() {
   const done = W.filter(w => st.known.has(w.n)).length;
   $('#cAll').textContent = W.length; $('#cS3').textContent = W.filter(w => w.st === 3).length;
   $('#cTodo').textContent = W.length - done; $('#cDone').textContent = done;
-  $('#cells').style.gridTemplateColumns = `repeat(${W.length || 56},minmax(0,1fr))`;
+  $('#cells').style.gridTemplateColumns = `repeat(${W.length || 1},minmax(0,1fr))`;
   $('#cells').innerHTML = W.map(w => `<i class="${st.known.has(w.n) ? 'on' : ''}"></i>`).join('');
-  $('#progTxt').textContent = `외운 단어 ${done} / ${W.length}`;
+  $('#progTxt').textContent = W.length ? `외운 단어 ${done} / ${W.length}` : '';
+  const c = $(`[data-day="${st.day}"] small`); if (c) c.textContent = `${done}/${W.length}`;
 }
 function setKnown(n, v) {
   v ? st.known.add(n) : st.known.delete(n); save();
@@ -471,7 +486,7 @@ document.addEventListener('pointerup', e => {
 /* ---------- quiz ---------- */
 const qz = {type: 'ko', count: 10, items: [], i: 0, score: 0, wrong: [], on: false, picked: null};
 const QT = [['ko', '뜻 고르기', '영어 단어를 보고 한국어 뜻을 골라요'], ['syn', '동의어 고르기', 'TOEFL 유형: 같은 뜻의 영어 단어를 골라요'], ['listen', '듣고 고르기', '원어민 발음을 듣고 철자를 골라요']];
-function pickSyn(w) { const s = w.s[Math.floor(Math.random() * w.s.length)]; return s.syn[Math.floor(Math.random() * s.k)]; }
+function pickSyn(w) { const s = w.s[Math.floor(Math.random() * w.s.length)], ks = keys(s), pool = ks.length ? ks.map(i => s.syn[i]) : s.syn; return pool[Math.floor(Math.random() * pool.length)]; }
 function makeQ(w) {
   const others = shuffle(W.filter(o => o.n !== w.n));
   if (qz.type === 'ko') { const ans = koOf(w), o = [ans]; for (const x of others) { const k = koOf(x); if (!o.includes(k)) o.push(k); if (o.length === 4) break; } return {w, ans, opts: shuffle(o)}; }
@@ -494,7 +509,7 @@ function renderQuiz(say) {
     const n = W.filter(matches).length;
     box.innerHTML = `<h2 class="qh">어떤 퀴즈를 풀까요?</h2><div class="qtypes">${QT.map(([k, t, d]) => `<button class="qt" data-qt="${k}" aria-pressed="${qz.type === k}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>
 <div class="qrow"><span>문제 수</span>${[10, 20, 0].map(c => `<button class="chip" data-qc="${c}" aria-pressed="${qz.count === c}">${c || '전체'}</button>`).join('')}</div>
-<p class="note">범위는 위의 필터를 따라요. 지금 범위: ${n < 4 ? '전체 56단어 (선택 범위가 4단어 미만)' : n + '단어'}</p><button class="wide" id="qStart">시작하기</button>`;
+<p class="note">범위는 위의 필터를 따라요. 지금 범위: ${n < 4 ? `전체 ${W.length}단어 (선택 범위가 4단어 미만)` : n + '단어'}</p><button class="wide" id="qStart">시작하기</button>`;
     return;
   }
   if (qz.i >= qz.items.length) {
@@ -524,19 +539,61 @@ function answer(j) {
 function nextQ() { qz.i++; qz.picked = null; stopAll(); renderQuiz(true); const b = $('#quizbox'); if (b.getBoundingClientRect().top < 80) b.scrollIntoView({block: 'start'}); }
 
 /* ---------- routing + events ---------- */
+/* hash: #day4-cards, #day5, or the older #cards */
+function parseHash() { const m = location.hash.slice(1).match(/^(?:day(\d+)-?)?(list|cards|quiz)?$/); return m ? {d: +m[1] || 0, v: m[2] || 'list'} : {d: 0, v: 'list'}; }
+const hashFor = (d, v) => `day${d}-${v}`;
 function route() {
-  const v = location.hash.slice(1);
-  st.view = ['list', 'cards', 'quiz'].includes(v) ? v : 'list';
+  const h = parseHash();
+  st.view = h.v;
   $$('[data-view]').forEach(s => s.hidden = s.dataset.view !== st.view);
   $$('[data-v]').forEach(b => b.setAttribute('aria-selected', b.dataset.v === st.view));
   $('#q').hidden = st.view !== 'list';
   $$('.lo').forEach(e => e.hidden = st.view !== 'list');
   $('#mp').hidden = st.view === 'quiz';
   if (queue && !queue.solo) stopAll();
+  const d = DAYS.includes(h.d) ? h.d : st.day;
+  if (d !== shown) { setDay(d); return; }
+  renderView();
+}
+function renderView() {
   if (!W.length) return;
   if (st.view === 'cards') buildDeck();
   if (st.view === 'quiz') { if (qz.on && qz.i < qz.items.length) renderQuiz(false); else { qz.on = false; renderQuiz(false); } }
   if (st.view === 'list') applyFilter();
+}
+const dayCache = new Map(), totals = {};
+function loadDay(d) {
+  if (!dayCache.has(d)) dayCache.set(d, fetch(`day${String(d).padStart(2, '0')}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(x => { totals[d] = x.length; dayChips(); return x; }).catch(e => { dayCache.delete(d); throw e; }));
+  return dayCache.get(d);
+}
+function dayChips() {
+  $('#days').innerHTML = DAYS.map(d => `<button data-day="${d}" aria-current="${d === st.day}">Day ${d}${totals[d] ? `<small>${(d === st.day ? st.known : knownOf(d)).size}/${totals[d]}</small>` : ''}</button>`).join('');
+}
+function header() {
+  $('#ttl').innerHTML = `Day ${st.day}<span>단어장</span>`;
+  $('#meta').textContent = W.length ? `${W.length}단어 · 예문 ${B.length}개 · 원어민 음성` : '불러오는 중…';
+  $('#srcDay').textContent = `Day ${st.day}`;
+  $('#tmNote').hidden = !W.some(w => w.s.some(s => s.tm));
+}
+async function setDay(d) {
+  stopAll(); io.disconnect();
+  shown = d; st.day = d; st.known = knownOf(d); save();
+  W = []; B = []; byN = {}; lastBi = -1;
+  qz.on = false; cv.deck = []; st.q = ''; $('#q').value = '';
+  $('#list').innerHTML = '<p class="empty">단어 불러오는 중…</p>'; $('#empty').hidden = true;
+  $('#cardbox').innerHTML = ''; $('#quizbox').innerHTML = '';
+  $('#nowW').textContent = '연속 재생'; $('#nowS').textContent = '재생 버튼을 누르면 처음부터 읽어 줘요';
+  header(); dayChips(); counts(); paint();
+  let data;
+  try { data = await loadDay(d); } catch (e) { if (shown === d) $('#list').innerHTML = '<p class="empty">단어 데이터를 불러오지 못했어요. 새로고침해 주세요.</p>'; return; }
+  if (shown !== d) return;
+  W = data;
+  for (const w of W) { byN[w.n] = w; w.bi = w.s.map((s, si) => B.push({w, s, si}) - 1); }
+  $('#list').innerHTML = W.map(cardHTML).join('');
+  $$('.wc').forEach(el => io.observe(el));
+  header(); counts(); renderView(); paint();
+  DAYS.forEach(x => loadDay(x).catch(() => {}));
 }
 for (const ev of ['touchend', 'click', 'keydown']) document.addEventListener(ev, unlock, {capture: true, once: true});
 document.addEventListener('click', e => {
@@ -551,7 +608,8 @@ document.addEventListener('click', e => {
   const kb = t.closest('.kb'); if (kb) { setKnown(+kb.dataset.n, kb.getAttribute('aria-pressed') !== 'true'); return; }
   const cov = st.view === 'list' && ((st.hideKo && t.closest('.cvk')) || (st.hideEn && t.closest('.cve')));
   if (cov) { cov.classList.toggle('peek'); return; }
-  const tab = t.closest('[data-v]'); if (tab) { location.hash = tab.dataset.v; return; }
+  const tab = t.closest('[data-v]'); if (tab) { location.hash = hashFor(st.day, tab.dataset.v); return; }
+  const dy = t.closest('[data-day]'); if (dy) { const d = +dy.dataset.day; if (d !== shown) location.hash = hashFor(d, st.view); return; }
   const f = t.closest('[data-f]');
   if (f) { st.filter = f.dataset.f; save(); syncTools(); if (st.view === 'cards') buildDeck(); else if (st.view === 'quiz') { qz.on = false; renderQuiz(false); } else applyFilter(); return; }
   const tg = t.closest('[data-t]'); if (tg) { st[tg.dataset.t] = !st[tg.dataset.t]; save(); syncTools(); return; }
@@ -584,14 +642,7 @@ document.addEventListener('keydown', e => {
 $('#q').addEventListener('input', e => { st.q = e.target.value; applyFilter(); });
 window.addEventListener('hashchange', route);
 const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { const w = byN[en.target.id.slice(1)]; if (w) load(w.s[0].au.f).catch(() => {}); io.unobserve(en.target); } }), {rootMargin: '200px'});
-syncTools(); paint();
-fetch('day03.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
-  W = d;
-  for (const w of W) { byN[w.n] = w; w.bi = w.s.map((s, si) => B.push({w, s, si}) - 1); }
-  $('#list').innerHTML = W.map(cardHTML).join('');
-  $$('.wc').forEach(el => io.observe(el));
-  route(); paint();
-}).catch(() => { $('#list').innerHTML = '<p class="empty">단어 데이터를 불러오지 못했어요. 새로고침해 주세요.</p>'; });
+syncTools(); paint(); route();
 }
 </script>
 </body>
