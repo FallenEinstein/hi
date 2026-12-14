@@ -3,3 +3,5 @@
 audio/
 data/
 day*.json
+top300*.json
+mock.json
